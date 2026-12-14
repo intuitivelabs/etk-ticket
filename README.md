@@ -11,6 +11,8 @@ issue tickets from your own ticketing system, without calling any API per ticket
 | [SPEC.md](SPEC.md) | The format, independent of any programming language |
 | [test-vectors/](test-vectors) | Conformance vectors every implementation must pass |
 | [typescript/](typescript) | Library and command-line tool for Node.js and browsers |
+| [docs/integration-guide.md](docs/integration-guide.md) | Step by step: adding ticket signing to an existing ticketing system |
+| [docs/keys.md](docs/keys.md) | Creating, installing, sharing and rotating keys |
 
 ## Implementations
 

@@ -7,6 +7,9 @@ newer) and modern browsers. No network calls.
 npm install etk-ticket
 ```
 
+Full walkthrough: [integration guide](../docs/integration-guide.md). Key handling:
+[keys](../docs/keys.md).
+
 ## Issue a ticket
 
 ```ts

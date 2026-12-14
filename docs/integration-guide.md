@@ -1,0 +1,176 @@
+# Integration guide
+
+How to issue ETK1 tickets from an existing ticketing system with the TypeScript
+library. Key handling has its own page: [keys.md](keys.md).
+
+## What you need
+
+| From | What |
+|---|---|
+| Your verification service (the party that runs the scanners) | Your **organizer ID** (a UUID), an **API key**, and the service's base URL |
+| Your side | Node.js 20 or newer, and a place to keep one secret (the private key) |
+
+## Overview
+
+```
+once          1. install the library
+              2. create a key pair, register the public key      → keys.md
+per event     3. tell the service the event exists
+per ticket    4. sign the ticket, put the QR on it                (no network)
+on refund     5. cancel the ticket at the service
+optional      6. report issued tickets in bulk
+```
+
+## 1. Install
+
+```bash
+npm install etk-ticket
+```
+
+Until the package is on the npm registry, build it from this repository:
+
+```bash
+git clone https://github.com/intuitivelabs/etk-ticket.git
+cd etk-ticket/typescript && npm install && npm run build && npm pack
+```
+
+and install the resulting `etk-ticket-<version>.tgz` in your project with
+`npm install /path/to/etk-ticket-<version>.tgz`.
+
+The package is an ES module with TypeScript types included. In a CommonJS project,
+load it with `const etk = await import('etk-ticket')`.
+
+Not using Node.js? Run the command-line tool from your system (section 7), or
+implement signing in your language from [SPEC.md](../SPEC.md) — see the main README.
+
+## 2. Keys
+
+Follow [keys.md](keys.md). At the end you have a private key available to your
+application as a secret, and its public key registered with the service.
+
+## 3. Register each event (once per event)
+
+Scanners are invited to an event, so the service must know it. Use your own event
+identifier in the URL; it may be at most 32 bytes.
+
+```bash
+curl -X PUT "$ETK_URL/v1/events/JAZZ-2027-03" \
+  -H "authorization: Bearer $ETK_API_KEY" -H 'content-type: application/json' \
+  -d '{"title":"Spring Jazz Night","venue":"Lucerna Hall","starts_at":"2027-03-20T19:00:00Z","ends_at":"2027-03-20T23:00:00Z","reentry":false}'
+```
+
+The title, start and end you sign into tickets (step 4) should match what you
+register here. The event ID inside each ticket is derived from your organizer ID and
+your event identifier, so the library and the service always agree on it.
+
+## 4. Sign tickets
+
+Create the issuer once at start-up and reuse it.
+
+```ts
+import { TicketIssuer } from 'etk-ticket';
+
+const issuer = await TicketIssuer.create({
+  organizerId: process.env.ETK_ORGANIZER_ID!,
+  privateKey: process.env.ETK_PRIVATE_KEY!,
+});
+
+const event = {
+  organizerEventId: 'JAZZ-2027-03',
+  title: 'Spring Jazz Night',
+  startsAt: new Date('2027-03-20T19:00:00Z'),
+  endsAt: new Date('2027-03-20T23:00:00Z'),
+};
+
+// when an order is paid:
+const ticket = await issuer.issue(event, { seating: 'B/12/7', category: 'VIP' });
+await db.saveTicket(order.id, ticket.ticketId, ticket.token);   // you need ticketId to cancel
+```
+
+**Store `ticketId` with the sale.** It is the only handle for cancelling the ticket.
+If you want re-running a job to produce the same ticket instead of a second one, pass
+your own UUID: `issuer.issue(event, { ticketId: order.ticketUuid })`.
+
+Field limits (UTF-8 bytes): seating 32, category 16, your event identifier 32. A
+title longer than 48 bytes is shortened; the others raise an error. Do not put names
+or other personal data in any field — the QR content is readable by anyone.
+
+### Put the QR on the ticket
+
+```ts
+const svg = await ticket.svg();          // string, scales to any size — best for HTML and PDF
+const png = await ticket.png({ scale: 10 }); // Uint8Array
+```
+
+| Where | How |
+|---|---|
+| HTML page | Insert the SVG string directly into the page. |
+| HTML email | Attach the PNG and reference it inline (`<img src="cid:ticket-qr">`). Many mail clients block remote images and strip inline SVG. |
+| PDF | Draw the SVG or PNG with your PDF library. |
+| Your own QR renderer | Encode `ticket.token` as text, error-correction level M, with a quiet zone of 4 modules. |
+
+Keep the code at least 3 cm wide in print, black on white, with the white margin intact.
+
+## 5. Cancel a ticket
+
+```bash
+curl -X POST "$ETK_URL/v1/events/$EVENT_ID/tickets/$TICKET_ID/cancel" -H "authorization: Bearer $ETK_API_KEY"
+```
+
+`$EVENT_ID` is `await issuer.eventId('JAZZ-2027-03')`, also returned by the call in
+step 3. Scanners learn of the cancellation at their next sync. `/reinstate` in place
+of `/cancel` undoes it.
+
+Cancellation is the one operation that needs the service. If the call fails, retry
+it; cancelling twice is harmless.
+
+## 6. Report issued tickets (optional)
+
+The service learns of a ticket when it is first scanned. Reporting tickets earlier,
+in bulk and at any time, gives exact "issued" figures in its statistics:
+
+```bash
+curl -X POST "$ETK_URL/v1/events/$EVENT_ID/tickets/register" \
+  -H "authorization: Bearer $ETK_API_KEY" -H 'content-type: application/json' \
+  -d '[{"token":"ETK1:…","external_ref":"ORD-1042-1"}]'
+```
+
+Up to 500 per call. Issuing never waits for this; a nightly job is fine.
+
+## 7. Without Node.js: the command-line tool
+
+```bash
+ETK_PRIVATE_KEY=… npx etk sign ticket.json --out qr.png
+```
+
+`ticket.json`:
+
+```json
+{
+  "organizerId": "7d9c2b1a-3e4f-4a5b-8c6d-9e0f1a2b3c4d",
+  "event": { "organizerEventId": "JAZZ-2027-03", "title": "Spring Jazz Night",
+             "startsAt": "2027-03-20T19:00:00Z", "endsAt": "2027-03-20T23:00:00Z" },
+  "seating": "B/12/7",
+  "category": "VIP"
+}
+```
+
+It prints `ticketId`, `eventId` and `token` as JSON and writes the QR image.
+
+## 8. Check your integration
+
+```bash
+npx etk decode 'ETK1:…' --public-key "$ETK_PUBLIC_KEY"
+```
+
+shows the ticket's fields and whether the signature is valid. Then scan one test
+ticket with a scanner enrolled for the event before you go live.
+
+## Checklist
+
+- [ ] Private key is in a secret store, not in the repository or in logs
+- [ ] Public key registered; the key ID returned by the service matches yours
+- [ ] Event registered with the same identifier, title and times you sign
+- [ ] `ticketId` stored with every sale
+- [ ] Refund flow calls cancel, with retry
+- [ ] One test ticket scanned successfully
