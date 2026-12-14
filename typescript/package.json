@@ -1,0 +1,55 @@
+{
+  "name": "etk-ticket",
+  "version": "0.1.0",
+  "description": "Create, sign and verify ETK1 offline-verifiable event ticket QR codes",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ticket",
+    "qr",
+    "cose",
+    "cbor",
+    "ed25519",
+    "offline"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "etk": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "^5.8"
+  },
+  "author": "ipteles s.r.o.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/intuitivelabs/etk-ticket.git",
+    "directory": "typescript"
+  },
+  "homepage": "https://github.com/intuitivelabs/etk-ticket#readme"
+}

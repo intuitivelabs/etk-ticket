@@ -1,0 +1,50 @@
+{
+  "comment": "Conformance vectors for ETK1 (see SPEC.md). Ed25519 and the CBOR encoding are deterministic, so an implementation that signs the given payload with the given test key must produce exactly the given token.",
+  "privateKey": "nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A",
+  "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+  "kid": "21fe31df",
+  "cases": [
+    {
+      "name": "valid full ticket",
+      "token": "ETK1:RRQ+D9P60CO0HD4WD68CKX5FL70G:75WH MJ9-9LSHDP3L*7HJB7D02K10V3MXF8QBAFKFUUH%MP7RLJ0JH90JB5W5846+/6946JP0CF4V9EZEDU1D6I9YLFZ34SEDA9D374LBGX34 $E5$C..DT34AECNTDDF3H3KHBMDF3N1KC5ADF3N6KD5AX-CL/5MF64/65PC3C927BYBQ7TFIR70:MUP3JEAM+K93B.7OT9TIUV1P1*6Q0WG5+0+$T201PR5CWDK3AS2I9JNH K7BT:4QAA7:Q1A*I9DWA2DNJ2+ 5",
+      "valid": true,
+      "payload": {
+        "ticketId": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+        "eventId": "0b6f1d2e-7c8a-5b9d-a0e1-f2a3b4c5d6e7",
+        "organizerEventId": "JAZZ-2027-03",
+        "title": "Spring Jazz Night — Lucerna Hall",
+        "startsAt": 1805569200,
+        "validFrom": 1805547600,
+        "validUntil": 1805605200,
+        "seating": "B/12/7",
+        "category": "VIP"
+      }
+    },
+    {
+      "name": "valid without seating and category",
+      "token": "ETK1:RRQ+D9P60CO0HD4WD68CKXLDL70G:75WH MJ9-9LSHDP3L*7HJB7D02K10V3MXF8QBAFKFUUH%MP7RLJ0JH90JB5W5846+/6946JP0CF4V9EZEDU1D6I9YLFZ34SEDA9D374LBGX34 $E5$C..DT34AECNTDDF3H3KHBMDF3N1KC5ADF3N6K37AP68+MSVF3FYOL*4AF7MZ70:0DD88QC$NSMA2K2S :NAUNV CN5H+NPJB2BGV9WF%H9XKK::S9URZ29%OQJ55OIGRTT %1X8G00",
+      "valid": true,
+      "payload": {
+        "ticketId": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+        "eventId": "0b6f1d2e-7c8a-5b9d-a0e1-f2a3b4c5d6e7",
+        "organizerEventId": "JAZZ-2027-03",
+        "title": "Spring Jazz Night — Lucerna Hall",
+        "startsAt": 1805569200,
+        "validFrom": 1805547600,
+        "validUntil": 1805605200,
+        "seating": null,
+        "category": null
+      }
+    },
+    {
+      "name": "payload altered after signing",
+      "token": "ETK1:RRQ+D9P60CO0HD4WD68CKX5FL70G:75WH MJ9-9LSHDP3L*7HJB7D02710V3MXF8QBAFKFUUH%MP7RLJ0JH90JB5W5846+/6946JP0CF4V9EZEDU1D6I9YLFZ34SEDA9D374LBGX34 $E5$C..DT34AECNTDDF3H3KHBMDF3N1KC5ADF3N6KD5AX-CL/5MF64/65PC3C927BYBQ7TFIR70:MUP3JEAM+K93B.7OT9TIUV1P1*6Q0WG5+0+$T201PR5CWDK3AS2I9JNH K7BT:4QAA7:Q1A*I9DWA2DNJ2+ 5",
+      "valid": false
+    },
+    {
+      "name": "not an ETK1 code",
+      "token": "https://example.com/ticket/123",
+      "valid": false
+    }
+  ]
+}
