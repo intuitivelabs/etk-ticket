@@ -34,6 +34,9 @@ const ticket = await issuer.issue(
   { seating: 'B/12/7', category: 'VIP' },
 );
 
+// Optional: { holder: 'Jana Nováková' } adds the buyer's name for an ID check at the
+// door. It is readable by anyone who sees the QR code, so use it only when needed.
+
 ticket.ticketId;       // UUID — keep it, you need it to cancel the ticket
 ticket.token;          // text content of the QR code, "ETK1:…"
 await ticket.svg();    // QR code as an SVG string

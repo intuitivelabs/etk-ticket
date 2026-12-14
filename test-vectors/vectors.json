@@ -45,6 +45,23 @@
       "name": "not an ETK1 code",
       "token": "https://example.com/ticket/123",
       "valid": false
+    },
+    {
+      "name": "valid with holder name",
+      "token": "ETK1:RRQ+D9P60CO0HD4WD68CKLCHL70G:75WH MJ9-9LSHDP3L*7HJB7D02K10V3MXF8QBAFKFUUH%MP7RLJ0JH90JB5W5846+/6946JP0CF4V9EZEDU1D6I9YLFZ34SEDA9D374LBGX34 $E5$C..DT34AECNTDDF3H3KHBMDF3N1KC5ADF3N6KD5AX-CL/5MF64/65PC3C9GE16I9..DZ3444E-WO8QDS0F*HK.88B:VMHVQ32JW4UF0NLM8D20.NJ9W-6FJKEUOC$J4QFVFZJQXAZ7INH4FDEXPMJ001-FU79LKVHPBUQK$2LP R-K55:0WUP90",
+      "valid": true,
+      "payload": {
+        "ticketId": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+        "eventId": "0b6f1d2e-7c8a-5b9d-a0e1-f2a3b4c5d6e7",
+        "organizerEventId": "JAZZ-2027-03",
+        "title": "Spring Jazz Night — Lucerna Hall",
+        "startsAt": 1805569200,
+        "validFrom": 1805547600,
+        "validUntil": 1805605200,
+        "seating": "B/12/7",
+        "category": "VIP",
+        "holder": "Jana Nováková"
+      }
     }
   ]
 }

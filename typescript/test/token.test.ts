@@ -106,6 +106,8 @@ test('test vectors are stable', async () => {
   const signer = await localSigner(seed);
   const valid = await signTicket(payload, signer);
   const minimal = await signTicket({ ...payload, seating: undefined, category: undefined }, signer);
+  const named = { ...payload, holder: 'Jana Nováková' };
+  const withHolder = await signTicket(named, signer);
   const wrongKey = await signTicket(payload, { kid: signer.kid, sign: (await localSigner((await generateKeyPair()).privateKey)).sign });
   const file = new URL('../../test-vectors/vectors.json', import.meta.url);
   const vectors = {
@@ -118,9 +120,16 @@ test('test vectors are stable', async () => {
       { name: 'valid without seating and category', token: minimal, valid: true, payload: { ...payload, seating: null, category: null } },
       { name: 'payload altered after signing', token: valid.slice(0, 60) + (valid[60] === '7' ? '8' : '7') + valid.slice(61), valid: false },
       { name: 'not an ETK1 code', token: 'https://example.com/ticket/123', valid: false },
+      { name: 'valid with holder name', token: withHolder, valid: true, payload: named },
     ],
   };
   assert.equal(valid, (await signTicket(payload, signer)));
+  const decodedNamed = await verifyTicket(withHolder, () => signer.publicKey);
+  assert.equal(decodedNamed.ok && decodedNamed.payload.holder, 'Jana Nováková');
+  // A long name is shortened to 48 bytes without splitting a character; an empty one is omitted.
+  const long = await verifyTicket(await signTicket({ ...payload, holder: 'é'.repeat(40) }, signer), () => signer.publicKey);
+  assert.equal(long.ok && long.payload.holder, 'é'.repeat(24));
+  assert.equal(await signTicket({ ...payload, holder: '' }, signer), valid);
   assert.equal((await verifyTicket(wrongKey, () => signer.publicKey)).ok, false);
   for (const c of vectors.cases) assert.equal((await verifyTicket(c.token, () => signer.publicKey)).ok, c.valid, c.name);
   if (existsSync(file)) {

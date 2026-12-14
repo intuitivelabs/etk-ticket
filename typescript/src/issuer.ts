@@ -19,6 +19,8 @@ export interface IssuerEvent {
 export interface IssueOptions {
   seating?: string;
   category?: string;
+  /** Ticket holder's name, shown to door staff. Optional; see the privacy note in the README. */
+  holder?: string;
   /** Supply your own ticket UUID; otherwise a random one is generated. */
   ticketId?: string;
 }
@@ -69,6 +71,7 @@ export class TicketIssuer {
       validUntil: event.validUntil ? secs(event.validUntil) : secs(event.endsAt) + HOURS_6,
       seating: options.seating,
       category: options.category,
+      holder: options.holder,
     };
     const token = await signTicket(payload, this.#signer);
     return {

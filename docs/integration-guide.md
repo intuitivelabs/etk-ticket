@@ -92,8 +92,19 @@ If you want re-running a job to produce the same ticket instead of a second one,
 your own UUID: `issuer.issue(event, { ticketId: order.ticketUuid })`.
 
 Field limits (UTF-8 bytes): seating 32, category 16, your event identifier 32. A
-title longer than 48 bytes is shortened; the others raise an error. Do not put names
-or other personal data in any field — the QR content is readable by anyone.
+title longer than 48 bytes is shortened; the others raise an error.
+
+**Holder's name (optional).** For personalised tickets, pass the buyer's name and the
+scanner shows it to door staff, who can compare it with an ID:
+
+```ts
+const ticket = await issuer.issue(event, { seating: 'B/12/7', holder: 'Jana Nováková' });
+```
+
+A name longer than 48 bytes is shortened. The QR content is signed, not encrypted:
+anyone who photographs the ticket can read the name, and scanners upload it with the
+scan. Leave it out unless you need the check at the door, tell buyers that their name
+is on the ticket, and never put personal data in any other field.
 
 ### Put the QR on the ticket
 

@@ -41,14 +41,18 @@ The payload is a CBOR map with unsigned-integer keys.
 | 7 | valid until | unsigned integer | yes | Unix time in seconds, UTC; not before key 6 |
 | 8 | seating | text string | no | at most 32 bytes of UTF-8; omitted when empty |
 | 9 | category | text string | no | at most 16 bytes of UTF-8; omitted when empty |
+| 10 | holder name | text string | no | at most 48 bytes of UTF-8; omitted when empty; see the privacy rule below |
 
 Rules for issuers:
 
-- A title longer than 48 bytes MUST be shortened to at most 48 bytes without
-  splitting a UTF-8 character. Other over-long fields MUST be rejected.
+- A title or holder name longer than 48 bytes MUST be shortened to at most 48 bytes
+  without splitting a UTF-8 character. Other over-long fields MUST be rejected.
 - Optional fields that are absent or empty MUST be omitted, not encoded as empty
   strings or null.
-- The payload MUST NOT contain personal data. Tokens are signed, not encrypted.
+- Tokens are signed, not encrypted: anyone who sees the QR code can read every field.
+  The holder name (key 10) is the only field intended for personal data. Issuers
+  SHOULD omit it unless staff need to compare it with an identity document, and MUST
+  NOT put personal data in any other field.
 
 Rules for verifiers:
 
@@ -134,7 +138,8 @@ rely on the signature check, and a key registry SHOULD refuse a second key with 
 
 - Error-correction level M is RECOMMENDED.
 - A quiet zone of 4 modules MUST be kept.
-- With the field limits above, a token fits QR version 12 or lower.
+- With the field limits above, a token fits QR version 13 or lower (version 12
+  without a holder name).
 - Printed codes SHOULD be at least 3 cm wide.
 
 ## 8. Versioning
@@ -158,7 +163,7 @@ new optional payload keys — stay within `ETK1:`.
 
 - **Verifying:** for every case, verification against `publicKey` MUST succeed
   exactly when `valid` is true, and for valid cases the decoded fields MUST equal
-  `payload` (a `null` seating or category means the key is absent).
+  `payload` (a `null` or missing seating, category or holder means the key is absent).
 - **Signing:** for every valid case, signing `payload` with `privateKey` MUST produce
   exactly `token`.
 

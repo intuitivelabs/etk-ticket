@@ -10,7 +10,7 @@ const COSE_ALG_EDDSA = -8;
 const HDR_ALG = 1;
 const HDR_KID = 4;
 
-export const LIMITS = { organizerEventId: 32, title: 48, seating: 32, category: 16 } as const;
+export const LIMITS = { organizerEventId: 32, title: 48, seating: 32, category: 16, holder: 48 } as const;
 
 /** What a ticket's QR code carries. Times are Unix seconds (UTC). */
 export interface TicketPayload {
@@ -23,6 +23,11 @@ export interface TicketPayload {
   validUntil: number;
   seating?: string;
   category?: string;
+  /**
+   * Name of the ticket holder, for checking against an ID at the door. Optional.
+   * Personal data, readable by anyone who sees the QR code: include it only when needed.
+   */
+  holder?: string;
 }
 
 const utf8 = new TextEncoder();
@@ -63,6 +68,7 @@ function encodePayload(p: TicketPayload): Uint8Array {
   if (p.validUntil < p.validFrom) throw new Error('validUntil is before validFrom');
   if (p.seating !== undefined && p.seating !== '') m.set(8, checkText('seating', p.seating, LIMITS.seating));
   if (p.category !== undefined && p.category !== '') m.set(9, checkText('category', p.category, LIMITS.category));
+  if (p.holder !== undefined && p.holder !== '') m.set(10, truncateUtf8(checkText('holder', p.holder, 1024), LIMITS.holder));
   return cborEncode(m as Map<number | string, CborValue>);
 }
 
@@ -85,6 +91,7 @@ function decodePayload(bytes: Uint8Array): TicketPayload {
   };
   if (m.has(8)) p.seating = checkText('seating', m.get(8), LIMITS.seating);
   if (m.has(9)) p.category = checkText('category', m.get(9), LIMITS.category);
+  if (m.has(10)) p.holder = checkText('holder', m.get(10), LIMITS.holder);
   return p;
 }
 

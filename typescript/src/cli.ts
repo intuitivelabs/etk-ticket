@@ -15,14 +15,14 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(kp, null, 2));
     console.error('\nKeep privateKey secret. Register publicKey with the verification service.');
   } else if (cmd === 'sign') {
-    // ticket.json: { organizerId, event: { organizerEventId, title, startsAt, endsAt }, seating?, category? }
+    // ticket.json: { organizerId, event: { organizerEventId, title, startsAt, endsAt }, seating?, category?, holder? }
     const key = process.env.ETK_PRIVATE_KEY;
     if (!key) throw new Error('set ETK_PRIVATE_KEY to your private key');
     const spec = JSON.parse(readFileSync(args[0]!, 'utf8'));
     const issuer = await TicketIssuer.create({ organizerId: spec.organizerId, privateKey: key });
     const t = await issuer.issue(
       { ...spec.event, startsAt: new Date(spec.event.startsAt), endsAt: new Date(spec.event.endsAt) },
-      { seating: spec.seating, category: spec.category },
+      { seating: spec.seating, category: spec.category, holder: spec.holder },
     );
     const out = flag('out');
     if (out?.endsWith('.png')) writeFileSync(out, await qrPng(t.token));
