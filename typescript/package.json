@@ -1,6 +1,6 @@
 {
   "name": "etk-ticket",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Create, sign and verify ETK1 offline-verifiable event ticket QR codes",
   "license": "Apache-2.0",
   "keywords": [
