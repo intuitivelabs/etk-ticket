@@ -133,6 +133,26 @@ Tickets signed with the old key keep working throughout.
 Scanners that are offline keep accepting the old key until they sync, so act before
 doors open if you can.
 
+## 6. The API key
+
+The API key is issued by the verification service, not created by you. It lets your
+system register public keys and events, report and cancel tickets, and read
+statistics. It cannot sign tickets.
+
+- **Receiving it.** The service shows it once, when it is created, and keeps only a
+  fingerprint: nobody can look it up later. Have it handed over through a channel
+  meant for secrets — a shared password-manager entry, a one-time secret link, or
+  read out on a call — and not by email, chat or a ticket system.
+- **Storing it.** Like the private key: secret store or protected environment
+  variable (`ETK_API_KEY`), never in the repository, a browser or logs.
+- **One key per use.** Ask for separate keys for your ticketing system and for each
+  person who signs in to the web management app. A single one can then be withdrawn
+  without disturbing the rest.
+- **If it may have leaked, or its user leaves.** Ask the service to revoke it and
+  issue a new one. Revocation is immediate. Tickets already issued are not affected,
+  because they depend on the signing key, not on the API key. Then review recent
+  cancellations and newly registered public keys for anything you did not do.
+
 ## Quick reference
 
 | Item | Where it lives | Who may see it |

@@ -55,6 +55,11 @@ test('sign, decode, verify', async () => {
   assert.deepEqual(await verifyTicket(token, keys), { ok: true, payload, kid: kp.kid });
   assert.ok(token.length < 340, `token is ${token.length} chars`);
   assert.ok(qrVersion(token) <= 12, `QR version ${qrVersion(token)}`);
+
+  // SPEC section 7: every field at its limit still fits version 14 (12 without a holder name).
+  const full: TicketPayload = { ...payload, organizerEventId: 'x'.repeat(32), title: 'T'.repeat(48), seating: 's'.repeat(32), category: 'c'.repeat(16) };
+  assert.ok(qrVersion(await signTicket(full, signer)) <= 12);
+  assert.ok(qrVersion(await signTicket({ ...full, holder: 'h'.repeat(48) }, signer)) <= 14);
 });
 
 test('rejects tampering, unknown keys and foreign codes', async () => {

@@ -138,9 +138,24 @@ rely on the signature check, and a key registry SHOULD refuse a second key with 
 
 - Error-correction level M is RECOMMENDED.
 - A quiet zone of 4 modules MUST be kept.
-- With the field limits above, a token fits QR version 13 or lower (version 12
-  without a holder name).
-- Printed codes SHOULD be at least 3 cm wide.
+- With the field limits above, a token fits QR version 14 or lower (version 12
+  without a holder name). A typical ticket needs version 10.
+
+| Ticket | Token length | QR version | Modules per side | With quiet zone |
+|---|---|---|---|---|
+| Typical (short identifiers, seat, category, with or without a name) | about 280–310 characters | 10 | 57 | 65 |
+| Every field at its limit, no holder name | 418 | 12 | 65 | 73 |
+| Every field at its limit, with holder name | 494 | 14 | 73 | 81 |
+
+Rendering, for scanning with a phone camera at arm's length or closer:
+
+- One module SHOULD be at least 0.5 mm wide and MUST NOT be smaller than 0.4 mm in
+  print. For the largest code that is 40 mm (minimum 33 mm) per side including the
+  quiet zone; for a typical code 33 mm (minimum 26 mm).
+- On a screen the code SHOULD be shown at least as large as in print, and each module
+  MUST cover a whole number of device pixels, at least 3.
+- Modules MUST be dark on a light background (not inverted), with sharp edges: no
+  smoothing, no lossy compression, nothing drawn over the code.
 
 ## 8. Versioning
 

@@ -10,6 +10,10 @@ library. Key handling has its own page: [keys.md](keys.md).
 | Your verification service (the party that runs the scanners) | Your **organizer ID** (a UUID), an **API key**, and the service's base URL |
 | Your side | Node.js 20 or newer, and a place to keep one secret (the private key) |
 
+The API key is a secret and is shown only once, when it is created. Ask for it
+through a channel meant for secrets, not by email or chat, and store it like the
+private key; details in [keys.md](keys.md#6-the-api-key).
+
 ## Overview
 
 ```
@@ -26,16 +30,6 @@ optional      6. report issued tickets in bulk
 ```bash
 npm install etk-ticket
 ```
-
-Until the package is on the npm registry, build it from this repository:
-
-```bash
-git clone https://github.com/intuitivelabs/etk-ticket.git
-cd etk-ticket/typescript && npm install && npm run build && npm pack
-```
-
-and install the resulting `etk-ticket-<version>.tgz` in your project with
-`npm install /path/to/etk-ticket-<version>.tgz`.
 
 The package is an ES module with TypeScript types included. In a CommonJS project,
 load it with `const etk = await import('etk-ticket')`.
@@ -120,7 +114,43 @@ const png = await ticket.png({ scale: 10 }); // Uint8Array
 | PDF | Draw the SVG or PNG with your PDF library. |
 | Your own QR renderer | Encode `ticket.token` as text, error-correction level M, with a quiet zone of 4 modules. |
 
-Keep the code at least 3 cm wide in print, black on white, with the white margin intact.
+### How large the code must be
+
+The more text a ticket carries, the more squares ("modules") the code has, and the
+larger it must be drawn to stay readable. Sizes below include the white margin.
+
+| Ticket | Modules per side | Recommended size | Never smaller than |
+|---|---|---|---|
+| Typical: short event identifier and title, seat, category, with or without a name | 65 | 33 × 33 mm | 26 mm |
+| Every field at its maximum length, no name | 73 | 37 × 37 mm | 29 mm |
+| Every field at its maximum length, with a name | 81 | 40 × 40 mm | 33 mm |
+
+**Simple rule: reserve 40 × 40 mm for the code, white margin included.** That fits
+every possible ticket. The numbers follow from one module being 0.5 mm wide
+(recommended) or 0.4 mm (minimum).
+
+| Medium | Requirement |
+|---|---|
+| Print, PDF | Use the SVG, or the PNG at its default scale (8 pixels per module, 520–648 pixels wide) placed at the size above. Do not enlarge a small PNG. |
+| Phone screen (ticket page, wallet, email) | Show it at least 40 mm wide, which is about 250 CSS pixels, and let it grow to the screen width. Never show it smaller than the PNG's module grid allows: each module needs at least 3 whole device pixels. |
+| Scaled PNG in HTML | Scale by whole factors only and add `image-rendering: pixelated`, or use the SVG, so edges stay sharp. |
+| Thermal receipt printer (203 dpi) | 4 printer dots per module: 324 dots, 40.5 mm, for the largest code. Fits 58 mm paper. |
+
+Always:
+
+- Dark modules on a white or very light background. Not inverted, no coloured or
+  photographic background, no logo over the code.
+- Keep the white margin (4 modules, built into `svg()` and `png()`) free of text,
+  lines and folds.
+- PNG or SVG only. JPEG blurs the edges.
+- Matte paper rather than glossy; avoid placing the code across a fold.
+
+To see what a ticket needs: `qrVersion(ticket.token)` returns the QR version `v`; the
+code is `17 + 4·v` modules wide, plus 8 for the margin. Shorter event identifiers,
+titles and seat labels give a smaller code.
+
+Print a sample from your own printer and scan it with the scanner app before the
+first event, in the lighting of the venue if you can.
 
 ## 5. Cancel a ticket
 
