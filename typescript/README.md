@@ -43,6 +43,9 @@ await ticket.svg();    // QR code as an SVG string
 await ticket.png();    // QR code as PNG bytes
 ```
 
+Examples for putting the code on a web page, in a PDF and in an email, and how large
+it must be drawn, are in the [integration guide](https://github.com/intuitivelabs/etk-ticket/blob/main/docs/integration-guide.md#put-the-qr-on-the-ticket).
+
 Entry is allowed from 6 hours before the start until 6 hours after the end unless
 you pass `validFrom` / `validUntil`.
 

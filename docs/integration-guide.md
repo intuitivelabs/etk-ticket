@@ -102,17 +102,78 @@ is on the ticket, and never put personal data in any other field.
 
 ### Put the QR on the ticket
 
+`ticket.svg()` and `ticket.png()` draw the code, white margin included. The SVG has
+no fixed size and fills whatever box you put it in; the PNG is 8 pixels per module
+unless you pass `scale`. If you only kept the token text, `qrSvg(token)` and
+`qrPng(token)` give the same result.
+
+**Save it as a file**
+
 ```ts
-const svg = await ticket.svg();          // string, scales to any size — best for HTML and PDF
-const png = await ticket.png({ scale: 10 }); // Uint8Array
+import { writeFile } from 'node:fs/promises';
+
+await writeFile('ticket-qr.svg', await ticket.svg());
+await writeFile('ticket-qr.png', await ticket.png());            // 520–648 pixels wide
 ```
 
-| Where | How |
-|---|---|
-| HTML page | Insert the SVG string directly into the page. |
-| HTML email | Attach the PNG and reference it inline (`<img src="cid:ticket-qr">`). Many mail clients block remote images and strip inline SVG. |
-| PDF | Draw the SVG or PNG with your PDF library. |
-| Your own QR renderer | Encode `ticket.token` as text, error-correction level M, with a quiet zone of 4 modules. |
+**Later, from the stored token**
+
+```ts
+import { qrSvg, qrPng } from 'etk-ticket';
+
+const token = await db.loadToken(order.id);                      // "ETK1:…"
+const svg = await qrSvg(token);
+const png = await qrPng(token, { scale: 10 });                   // 10 pixels per module
+```
+
+**Web page** — put the SVG text straight into the page and size the box around it:
+
+```ts
+const page = `<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your ticket</title>
+<style>
+  .qr { width: 40mm; min-width: 250px; max-width: 100%; background: #fff; }
+  .qr svg { display: block; width: 100%; height: auto; }
+</style>
+<h1>Spring Jazz Night</h1>
+<p>Row B, seat 12/7 · VIP</p>
+<div class="qr">${await ticket.svg()}</div>`;
+```
+
+**PDF** — with [PDFKit](https://pdfkit.org) (`npm install pdfkit`); other PDF
+libraries take the same PNG bytes:
+
+```ts
+import PDFDocument from 'pdfkit';
+import { createWriteStream } from 'node:fs';
+
+const MM = 72 / 25.4;                                            // PDF points per millimetre
+const doc = new PDFDocument({ size: 'A4', margin: 20 * MM });
+doc.pipe(createWriteStream('ticket.pdf'));
+doc.fontSize(18).text('Spring Jazz Night');
+doc.image(Buffer.from(await ticket.png({ scale: 12 })), 20 * MM, 40 * MM, { width: 40 * MM });
+doc.end();
+```
+
+**Email** — with [Nodemailer](https://nodemailer.com) (`npm install nodemailer`).
+Attach the PNG and show it inline; many mail programs block linked images and remove
+inline SVG:
+
+```ts
+await transport.sendMail({
+  from: 'tickets@example.com',
+  to: buyer.email,
+  subject: 'Your ticket for Spring Jazz Night',
+  html: '<p>Show this code at the door.</p>' +
+        '<img src="cid:ticket-qr" width="280" height="280" alt="Ticket QR code">',
+  attachments: [{ filename: 'ticket-qr.png', content: Buffer.from(await ticket.png()), cid: 'ticket-qr' }],
+});
+```
+
+**Your own QR renderer** — encode `ticket.token` as text with error-correction level
+M and a quiet zone of 4 modules.
 
 ### How large the code must be
 
