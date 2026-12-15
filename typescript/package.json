@@ -20,7 +20,7 @@
   },
   "types": "./dist/index.d.ts",
   "bin": {
-    "etk": "./dist/cli.js"
+    "etk": "dist/cli.js"
   },
   "files": [
     "dist",
