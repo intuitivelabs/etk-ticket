@@ -32,6 +32,8 @@ npx etk keygen
 
 or in code: `const keys = await generateKeyPair()`.
 
+With PHP: `php php/bin/etk.php keygen`, or `Etk\Keys::generate()` in code.
+
 The output appears once and is not saved anywhere. Do not create keys on shared
 machines, paste them into chat or email, or leave them in shell history or CI logs.
 

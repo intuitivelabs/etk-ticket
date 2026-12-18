@@ -34,8 +34,9 @@ npm install etk-ticket
 The package is an ES module with TypeScript types included. In a CommonJS project,
 load it with `const etk = await import('etk-ticket')`.
 
-Not using Node.js? Run the command-line tool from your system (section 7), or
-implement signing in your language from [SPEC.md](../SPEC.md) — see the main README.
+Using PHP? There is a PHP library with the same functions: [php/](../php). Any other
+language: run the command-line tool from your system (section 7), or implement
+signing from [SPEC.md](../SPEC.md) — see the main README.
 
 ## 2. Keys
 

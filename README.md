@@ -11,6 +11,7 @@ issue tickets from your own ticketing system, without calling any API per ticket
 | [SPEC.md](SPEC.md) | The format, independent of any programming language |
 | [test-vectors/](test-vectors) | Conformance vectors every implementation must pass |
 | [typescript/](typescript) | Library and command-line tool for Node.js and browsers |
+| [php/](php) | Library and command-line tool for PHP 7.2 and newer |
 | [docs/integration-guide.md](docs/integration-guide.md) | Step by step: adding ticket signing to an existing ticketing system |
 | [docs/keys.md](docs/keys.md) | Creating, installing, sharing and rotating keys |
 
@@ -19,6 +20,7 @@ issue tickets from your own ticketing system, without calling any API per ticket
 | Language | Sign | Verify | QR image | Status |
 |---|---|---|---|---|
 | TypeScript / JavaScript | yes | yes | SVG, PNG | available |
+| PHP | yes | yes | use your own QR library | available |
 
 Implementations in other languages are welcome. Each lives in its own top-level
 folder, follows SPEC.md, and runs the shared test vectors in its test suite. The
